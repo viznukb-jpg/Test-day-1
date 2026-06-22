@@ -10,7 +10,7 @@ export function useTabsOverflow(tabs: TabItem[], isMounted: boolean = true) {
     if (!element) return;
 
     const observer = new ResizeObserver((entries) => {
-      for (let entry of entries) {
+      for (const entry of entries) {
         setContainerWidth(Math.floor(entry.contentRect.width));
       }
     });
@@ -21,7 +21,11 @@ export function useTabsOverflow(tabs: TabItem[], isMounted: boolean = true) {
 
   const { visibleTabs, hiddenTabs, shrunkenTabs } = useMemo(() => {
     if (containerWidth === 0 || tabs.length === 0) {
-      return { visibleTabs: tabs, hiddenTabs: [], shrunkenTabs: new Map<string, number>() };
+      return {
+        visibleTabs: tabs,
+        hiddenTabs: [],
+        shrunkenTabs: new Map<string, number>(),
+      };
     }
 
     const PINNED_TAB_WIDTH = 56;
@@ -37,15 +41,15 @@ export function useTabsOverflow(tabs: TabItem[], isMounted: boolean = true) {
     const shrunkenTabs = new Map<string, number>();
 
     const getTabWidth = (label: string) => {
-      const textWidth = label.length * 7.5; 
-      return Math.min(200, textWidth + 76); 
+      const textWidth = label.length * 7.5;
+      return Math.min(200, textWidth + 76);
     };
 
     const MIN_TRUNCATED_WIDTH = 115;
 
     for (const tab of unpinnedTabs) {
       const tabWidth = getTabWidth(tab.label);
-      
+
       if (availableForUnpinned >= tabWidth) {
         visibleUnpinned.push(tab);
         availableForUnpinned -= tabWidth;
@@ -55,7 +59,7 @@ export function useTabsOverflow(tabs: TabItem[], isMounted: boolean = true) {
         availableForUnpinned = 0;
       } else {
         hiddenUnpinned.push(tab);
-        availableForUnpinned = 0; 
+        availableForUnpinned = 0;
       }
     }
 

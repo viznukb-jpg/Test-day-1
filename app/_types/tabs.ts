@@ -7,3 +7,9 @@ export interface TabItem {
   isPinned: boolean;
   icon: LucideIcon;
 }
+
+export interface TabIconProps {
+  icon?: LucideIcon;
+  tabId: string;
+  className?: string;
+}

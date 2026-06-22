@@ -1,6 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { TabItemView } from "@/_components/TabItemView";
+import { DisplayedTab } from "@/_components/DisplayedTab";
 import { TabItem as TabItemType } from "@/_types/tabs";
 
 interface SortableTabProps {
@@ -44,9 +44,9 @@ export function SortableTab({
       style={style}
       {...attributes}
       {...listeners}
-      className="h-full flex-shrink-0 touch-none outline-none"
+      className="h-full shrink-0 touch-none outline-none"
     >
-      <TabItemView
+      <DisplayedTab
         tab={tab}
         isActive={isActive}
         maxWidth={maxWidth}

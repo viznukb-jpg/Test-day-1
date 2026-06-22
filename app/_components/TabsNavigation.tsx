@@ -2,11 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useTabsStore } from "@/_store/useTabsStore";
-import { useDropdown } from "@/_hooks/useDropdown";
 import { useTabsOverflow } from "@/_hooks/useTabsOverflow";
-import { ChevronUp, ChevronDown } from "lucide-react";
 import { tabStyles } from "@/_components/tabsStyles";
-import { TabIcon } from "@/_components/TabIcon";
 import { SortableTab } from "@/_components/SortableTab";
 import { OverflowMenu } from "@/_components/OverflowMenu";
 import {
@@ -30,13 +27,13 @@ export function TabsNavigation() {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
+    const timer = setTimeout(() => setIsMounted(true), 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const router = useRouter();
   const pathname = usePathname();
   const { tabs, removeTab, togglePinTab, reorderTabs } = useTabsStore();
-  const { isOpen, setIsOpen, dropdownRef } = useDropdown();
   const { containerRef, visibleTabs, hiddenTabs, shrunkenTabs } =
     useTabsOverflow(tabs, isMounted);
 
