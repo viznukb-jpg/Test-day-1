@@ -8,6 +8,7 @@ import { ChevronUp, ChevronDown } from "lucide-react";
 import { tabStyles } from "@/_components/tabsStyles";
 import { TabIcon } from "@/_components/TabIcon";
 import { SortableTab } from "@/_components/SortableTab";
+import { OverflowMenu } from "@/_components/tabs/OverflowMenu";
 import {
   DndContext,
   closestCenter,
@@ -73,11 +74,12 @@ export function TabsNavigation() {
           modifiers={[restrictToHorizontalAxis]}
         >
           <SortableContext items={visibleTabs.map((t) => t.id)} strategy={horizontalListSortingStrategy}>
-            {visibleTabs.map((tab) => (
+            {visibleTabs.map((tab, index) => (
               <SortableTab
                 key={tab.id}
                 tab={tab}
                 isActive={pathname === tab.url}
+                isLast={index === visibleTabs.length - 1}
                 maxWidth={shrunkenTabs.get(tab.id)}
                 onClick={() => router.push(tab.url)}
                 onPin={(e) => {
@@ -94,54 +96,7 @@ export function TabsNavigation() {
         </DndContext>
       </div>
 
-      <div className={tabStyles.dropdownWrap} ref={dropdownRef}>
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className={tabStyles.dropdownToggle}
-          title="Show all tabs"
-        >
-          {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-        </button>
-
-        {isOpen && (
-          <div className={tabStyles.dropdownMenu}>
-            <div className="max-h-80 overflow-y-auto py-1">
-              {hiddenTabs.length === 0 ? (
-                <div className="px-4 py-3 text-sm text-gray-500 text-center">Усі вкладки видимі</div>
-              ) : (
-                hiddenTabs.map((tab) => (
-                  <div
-                    key={tab.id}
-                    className={tabStyles.dropdownItem}
-                    onClick={() => {
-                      router.push(tab.url);
-                      setIsOpen(false);
-                    }}
-                  >
-                    <div className="flex items-center gap-3 overflow-hidden">
-                      <TabIcon icon={tab.icon} tabId={tab.id} />
-                      <span className="text-sm text-gray-700 font-medium truncate">{tab.label}</span>
-                    </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeTab(tab.id);
-                      }}
-                      className="rounded-full transition-transform hover:scale-110 flex-shrink-0 ml-2"
-                      title="Close tab"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="12" cy="12" r="10" fill="#b0b6c0" />
-                        <path d="M15 9L9 15M9 9L15 15" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+      <OverflowMenu hiddenTabs={hiddenTabs} />
     </div>
   );
 }

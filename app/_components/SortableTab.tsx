@@ -7,6 +7,7 @@ interface SortableTabProps {
   tab: TabItemType;
   isActive: boolean;
   maxWidth?: number;
+  isLast?: boolean;
   onClick: () => void;
   onPin: (e: React.MouseEvent) => void;
   onClose: (e: React.MouseEvent) => void;
@@ -16,6 +17,7 @@ export function SortableTab({
   tab,
   isActive,
   maxWidth,
+  isLast,
   onClick,
   onPin,
   onClose,
@@ -42,12 +44,13 @@ export function SortableTab({
       style={style}
       {...attributes}
       {...listeners}
-      className="h-full shrink-0 touch-none outline-none"
+      className="h-full flex-shrink-0 touch-none outline-none"
     >
       <TabItemView
         tab={tab}
         isActive={isActive}
         maxWidth={maxWidth}
+        isLast={isLast}
         onClick={onClick}
         onPin={onPin}
         onClose={onClose}

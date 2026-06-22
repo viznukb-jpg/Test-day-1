@@ -10,6 +10,7 @@ interface TabItemViewProps {
   tab: TabItemType;
   isActive: boolean;
   maxWidth?: number;
+  isLast?: boolean;
   onClick: () => void;
   onPin: (e: React.MouseEvent) => void;
   onClose: (e: React.MouseEvent) => void;
@@ -20,6 +21,7 @@ export function TabItemView({
   tab,
   isActive,
   maxWidth,
+  isLast,
   onClick,
   onPin,
   onClose,
@@ -49,6 +51,7 @@ export function TabItemView({
         className={cn(
           tabStyles.base,
           maxWidth && "!min-w-0",
+          isLast && "after:hidden",
           isDragging ? tabStyles.dragging : (isActive ? tabStyles.active : tabStyles.inactive),
         )}
         style={maxWidth ? { maxWidth: `${maxWidth}px` } : {}}
