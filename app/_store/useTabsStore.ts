@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { TabItem } from "../_types/tabs";
+import { TabItem } from "@/_types/tabs";
+import { mockTabs } from "@/_constants/tabs";
 
 interface TabsState {
   tabs: TabItem[];
@@ -13,15 +14,17 @@ interface TabsState {
 export const useTabsStore = create<TabsState>()(
   persist(
     (set) => ({
-      tabs: [],
+      tabs: mockTabs,
       addTab: (tab) =>
         set((state) => ({
           tabs: [...state.tabs, tab],
         })),
+
       removeTab: (id) =>
         set((state) => ({
           tabs: state.tabs.filter((t) => t.id !== id),
         })),
+
       reorderTabs: (startIndex, endIndex) =>
         set((state) => {
           const result = Array.from(state.tabs);
@@ -29,6 +32,7 @@ export const useTabsStore = create<TabsState>()(
           result.splice(endIndex, 0, removed);
           return { tabs: result };
         }),
+
       togglePinTab: (id) =>
         set((state) => ({
           tabs: state.tabs.map((t) =>
@@ -36,6 +40,7 @@ export const useTabsStore = create<TabsState>()(
           ),
         })),
     }),
+
     {
       name: "tabs-storage",
     },

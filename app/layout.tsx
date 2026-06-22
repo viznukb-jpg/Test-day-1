@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { TabsNavigation } from "@/_components/tabs/TabsNavigation";
 
 export const metadata: Metadata = {
   title: "Dynamic Tabs",
@@ -13,7 +14,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="flex flex-col min-h-screen">
+        <main className="flex-1 p-4">
+          <TabsNavigation />
+          {children}
+        </main>
+      </body>
     </html>
   );
 }
