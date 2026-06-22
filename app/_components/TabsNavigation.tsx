@@ -8,7 +8,7 @@ import { ChevronUp, ChevronDown } from "lucide-react";
 import { tabStyles } from "@/_components/tabsStyles";
 import { TabIcon } from "@/_components/TabIcon";
 import { SortableTab } from "@/_components/SortableTab";
-import { OverflowMenu } from "@/_components/tabs/OverflowMenu";
+import { OverflowMenu } from "@/_components/OverflowMenu";
 import {
   DndContext,
   closestCenter,
@@ -37,7 +37,8 @@ export function TabsNavigation() {
   const pathname = usePathname();
   const { tabs, removeTab, togglePinTab, reorderTabs } = useTabsStore();
   const { isOpen, setIsOpen, dropdownRef } = useDropdown();
-  const { containerRef, visibleTabs, hiddenTabs, shrunkenTabs } = useTabsOverflow(tabs, isMounted);
+  const { containerRef, visibleTabs, hiddenTabs, shrunkenTabs } =
+    useTabsOverflow(tabs, isMounted);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -47,7 +48,7 @@ export function TabsNavigation() {
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   function handleDragEnd(event: DragEndEvent) {
@@ -73,7 +74,10 @@ export function TabsNavigation() {
           onDragEnd={handleDragEnd}
           modifiers={[restrictToHorizontalAxis]}
         >
-          <SortableContext items={visibleTabs.map((t) => t.id)} strategy={horizontalListSortingStrategy}>
+          <SortableContext
+            items={visibleTabs.map((t) => t.id)}
+            strategy={horizontalListSortingStrategy}
+          >
             {visibleTabs.map((tab, index) => (
               <SortableTab
                 key={tab.id}

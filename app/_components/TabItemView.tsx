@@ -52,18 +52,32 @@ export function TabItemView({
           tabStyles.base,
           maxWidth && "!min-w-0",
           isLast && "after:hidden",
-          isDragging ? tabStyles.dragging : (isActive ? tabStyles.active : tabStyles.inactive),
+          isDragging
+            ? tabStyles.dragging
+            : isActive
+              ? tabStyles.active
+              : tabStyles.inactive,
         )}
         style={maxWidth ? { maxWidth: `${maxWidth}px` } : {}}
         title={tab.label}
       >
-        <TabIcon icon={tab.icon} tabId={tab.id} isActive={isActive} isDragging={isDragging} />
+        <TabIcon
+          icon={tab.icon}
+          tabId={tab.id}
+          isActive={isActive}
+          isDragging={isDragging}
+        />
 
         {!tab.isPinned && (
           <span className="truncate flex-1 font-medium">{tab.label}</span>
         )}
 
-        <div className={cn("flex items-center transition-opacity gap-1 ml-auto", isDragging ? "opacity-0" : "opacity-0 group-hover:opacity-100")}>
+        <div
+          className={cn(
+            "flex items-center transition-opacity gap-1 ml-auto",
+            isDragging ? "opacity-0" : "opacity-0 group-hover:opacity-100",
+          )}
+        >
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -92,27 +106,42 @@ export function TabItemView({
         </div>
       </div>
 
-      {isHovered && typeof document !== "undefined" && createPortal(
-        <div
-          style={{ top: coords.top, left: coords.left, transform: "translateX(-50%)" }}
-          className="fixed z-[100] pt-2"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        >
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onPin(e);
-              setIsHovered(false);
+      {isHovered &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            style={{
+              top: coords.top,
+              left: coords.left < 100 ? 12 : coords.left,
+              transform: coords.left < 100 ? "none" : "translateX(-50%)",
             }}
-            className="bg-white shadow-[0_4px_20px_rgba(0,0,0,0.15)] border border-gray-100 rounded-md py-2 px-3 flex items-center gap-2 text-[13px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors whitespace-nowrap"
+            className="fixed z-[100] pt-2"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
           >
-            <Pin className="w-3.5 h-3.5 text-gray-500" />
-            {tab.isPinned ? "Tab abpinnen" : "Tab anpinnen"}
-          </button>
-        </div>,
-        document.body
-      )}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onPin(e);
+                setIsHovered(false);
+              }}
+              className="bg-white shadow-[0_4px_20px_rgba(0,0,0,0.15)] border border-gray-100 rounded-md py-2 px-3 flex items-center gap-2 text-[13px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors whitespace-nowrap"
+            >
+              {tab.isPinned ? (
+                <>
+                  <TabIcon icon={tab.icon} tabId={tab.id} />
+                  <span className="text-gray-800">{tab.label}</span>
+                </>
+              ) : (
+                <>
+                  <Pin className="w-3.5 h-3.5 text-gray-500" />
+                  <span>Tab anpinnen</span>
+                </>
+              )}
+            </button>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
