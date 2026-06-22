@@ -1,20 +1,32 @@
 import { type LucideIcon } from "lucide-react";
+import { iconMap } from "@/_constants/tabs";
 
 interface TabIconProps {
-  icon?: LucideIcon;
+  icon?: any;
+  tabId?: string;
   isActive?: boolean;
 }
 
-export function TabIcon({ icon: Icon, isActive }: TabIconProps) {
-  if (!Icon) return null;
+export function TabIcon({ icon, tabId, isActive }: TabIconProps) {
+  // Відновлюємо правильний компонент іконки, оскільки persisted Zustand 
+  // перетворює React-компоненти (які є об'єктами або функціями) на звичайні пусті об'єкти {}.
+  let IconComponent: LucideIcon | null = null;
+
+  if (tabId && iconMap[tabId]) {
+    IconComponent = iconMap[tabId];
+  } else if (typeof icon === 'function' || (icon && typeof icon === 'object' && icon.$$typeof)) {
+    IconComponent = icon;
+  }
+
+  if (!IconComponent) return null;
 
   return (
     <span
-      className={`flex items-center flex-shrink-0 ${
-        isActive ? "text-gray-700" : "text-gray-400"
+      className={`flex items-center flex-shrink-0 transition-colors ${
+        isActive ? "text-gray-700" : "text-gray-400 group-hover:text-white"
       }`}
     >
-      <Icon className="w-[18px] h-[18px]" />
+      <IconComponent className="w-[18px] h-[18px]" />
     </span>
   );
 }
