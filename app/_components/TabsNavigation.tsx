@@ -3,36 +3,81 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useTabsStore } from "@/_store/useTabsStore";
 import { useDropdown } from "@/_hooks/useDropdown";
-import { ChevronUp, ChevronDown, X } from "lucide-react";
-import { TabItemView } from "@/_components/tabs/TabItemView";
-import { tabStyles } from "@/_components/tabs/tabsStyles";
-import { TabIcon } from "@/_components/tabs/TabIcon";
+import { ChevronUp, ChevronDown } from "lucide-react";
+import { tabStyles } from "@/_components/tabsStyles";
+import { TabIcon } from "@/_components/TabIcon";
+import { SortableTab } from "@/_components/SortableTab";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  horizontalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { restrictToHorizontalAxis } from "@dnd-kit/modifiers";
 
 export function TabsNavigation() {
   const router = useRouter();
   const pathname = usePathname();
-  const { tabs, removeTab, togglePinTab } = useTabsStore();
+  const { tabs, removeTab, togglePinTab, reorderTabs } = useTabsStore();
   const { isOpen, setIsOpen, dropdownRef } = useDropdown();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = tabs.findIndex((t) => t.id === active.id);
+      const newIndex = tabs.findIndex((t) => t.id === over.id);
+      reorderTabs(oldIndex, newIndex);
+    }
+  }
 
   return (
     <div className={tabStyles.container}>
       <div className={tabStyles.scrollArea}>
-        {tabs.map((tab) => (
-          <TabItemView
-            key={tab.id}
-            tab={tab}
-            isActive={pathname === tab.url}
-            onClick={() => router.push(tab.url)}
-            onPin={(e) => {
-              e.stopPropagation();
-              togglePinTab(tab.id);
-            }}
-            onClose={(e) => {
-              e.stopPropagation();
-              removeTab(tab.id);
-            }}
-          />
-        ))}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+          modifiers={[restrictToHorizontalAxis]}
+        >
+          <SortableContext items={tabs.map((t) => t.id)} strategy={horizontalListSortingStrategy}>
+            {tabs.map((tab) => (
+              <SortableTab
+                key={tab.id}
+                tab={tab}
+                isActive={pathname === tab.url}
+                onClick={() => router.push(tab.url)}
+                onPin={(e) => {
+                  e.stopPropagation();
+                  togglePinTab(tab.id);
+                }}
+                onClose={(e) => {
+                  e.stopPropagation();
+                  removeTab(tab.id);
+                }}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
       </div>
 
       <div className={tabStyles.dropdownWrap} ref={dropdownRef}>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { TabsNavigation } from "@/_components/tabs/TabsNavigation";
+import { TabsNavigation } from "@/_components/TabsNavigation";
 
 export const metadata: Metadata = {
   title: "Dynamic Tabs",

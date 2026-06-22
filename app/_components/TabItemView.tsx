@@ -1,7 +1,7 @@
 import { X, Pin } from "lucide-react";
-import { TabIcon } from "@/_components/tabs/TabIcon";
+import { TabIcon } from "@/_components/TabIcon";
 import { TabItem as TabItemType } from "@/_types/tabs";
-import { tabStyles, cn } from "@/_components/tabs/tabsStyles";
+import { tabStyles, cn } from "@/_components/tabsStyles";
 
 interface TabItemViewProps {
   tab: TabItemType;
@@ -11,11 +11,20 @@ interface TabItemViewProps {
   onClose: (e: React.MouseEvent) => void;
 }
 
-export function TabItemView({ tab, isActive, onClick, onPin, onClose }: TabItemViewProps) {
+export function TabItemView({
+  tab,
+  isActive,
+  onClick,
+  onPin,
+  onClose,
+}: TabItemViewProps) {
   return (
     <div
       onClick={onClick}
-      className={cn(tabStyles.base, isActive ? tabStyles.active : tabStyles.inactive)}
+      className={cn(
+        tabStyles.base,
+        isActive ? tabStyles.active : tabStyles.inactive,
+      )}
       title={tab.label}
     >
       <TabIcon icon={tab.icon} tabId={tab.id} isActive={isActive} />
@@ -24,7 +33,6 @@ export function TabItemView({ tab, isActive, onClick, onPin, onClose }: TabItemV
         <span className="truncate flex-1 font-medium">{tab.label}</span>
       )}
 
-      {/* Actions container: show pin and close on hover */}
       <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity gap-1 ml-auto">
         <button
           onClick={onPin}
@@ -38,9 +46,21 @@ export function TabItemView({ tab, isActive, onClick, onPin, onClose }: TabItemV
           className="rounded-full transition-transform hover:scale-110"
           title="Close tab"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
             <circle cx="12" cy="12" r="10" fill="#ef4444" />
-            <path d="M15 9L9 15M9 9L15 15" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M15 9L9 15M9 9L15 15"
+              stroke="white"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
       </div>

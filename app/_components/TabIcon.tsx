@@ -23,7 +23,7 @@ export function TabIcon({ icon, tabId, isActive }: TabIconProps) {
   return (
     <span
       className={`flex items-center flex-shrink-0 transition-colors ${
-        isActive ? "text-gray-700" : "text-gray-400 group-hover:text-white"
+        isActive ? "text-gray-700" : "text-gray-400 group-hover:text-gray-700"
       }`}
     >
       <IconComponent className="w-[18px] h-[18px]" />
