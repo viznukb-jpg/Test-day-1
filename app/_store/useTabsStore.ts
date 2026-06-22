@@ -9,6 +9,7 @@ interface TabsState {
   removeTab: (id: string) => void;
   reorderTabs: (startIndex: number, endIndex: number) => void;
   togglePinTab: (id: string) => void;
+  resetTabs: () => void;
 }
 
 export const useTabsStore = create<TabsState>()(
@@ -34,10 +35,21 @@ export const useTabsStore = create<TabsState>()(
         }),
 
       togglePinTab: (id) =>
-        set((state) => ({
-          tabs: state.tabs.map((t) =>
-            t.id === id ? { ...t, isPinned: !t.isPinned } : t,
-          ),
+        set((state) => {
+          const updatedTabs = state.tabs.map((t) =>
+            t.id === id ? { ...t, isPinned: !t.isPinned } : t
+          );
+          
+          // Partition tabs so pinned ones are always on the left
+          const pinned = updatedTabs.filter((t) => t.isPinned);
+          const unpinned = updatedTabs.filter((t) => !t.isPinned);
+          
+          return { tabs: [...pinned, ...unpinned] };
+        }),
+
+      resetTabs: () =>
+        set(() => ({
+          tabs: mockTabs,
         })),
     }),
 

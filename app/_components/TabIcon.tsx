@@ -3,11 +3,12 @@ import { iconMap } from "@/_constants/tabs";
 
 interface TabIconProps {
   icon?: any;
-  tabId?: string;
+  tabId: string;
   isActive?: boolean;
+  isDragging?: boolean;
 }
 
-export function TabIcon({ icon, tabId, isActive }: TabIconProps) {
+export function TabIcon({ icon, tabId, isActive, isDragging }: TabIconProps) {
   // Відновлюємо правильний компонент іконки, оскільки persisted Zustand 
   // перетворює React-компоненти (які є об'єктами або функціями) на звичайні пусті об'єкти {}.
   let IconComponent: LucideIcon | null = null;
@@ -23,7 +24,7 @@ export function TabIcon({ icon, tabId, isActive }: TabIconProps) {
   return (
     <span
       className={`flex items-center flex-shrink-0 transition-colors ${
-        isActive ? "text-gray-700" : "text-gray-400 group-hover:text-gray-700"
+        isDragging ? "text-white" : (isActive ? "text-gray-700" : "text-gray-400 group-hover:text-gray-700")
       }`}
     >
       <IconComponent className="w-[18px] h-[18px]" />

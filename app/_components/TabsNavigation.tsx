@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useTabsStore } from "@/_store/useTabsStore";
 import { useDropdown } from "@/_hooks/useDropdown";
+import { useTabsOverflow } from "@/_hooks/useTabsOverflow";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import { tabStyles } from "@/_components/tabsStyles";
 import { TabIcon } from "@/_components/TabIcon";
@@ -22,12 +23,20 @@ import {
   horizontalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { restrictToHorizontalAxis } from "@dnd-kit/modifiers";
+import { useState, useEffect } from "react";
 
 export function TabsNavigation() {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const router = useRouter();
   const pathname = usePathname();
   const { tabs, removeTab, togglePinTab, reorderTabs } = useTabsStore();
   const { isOpen, setIsOpen, dropdownRef } = useDropdown();
+  const { containerRef, visibleTabs, hiddenTabs, shrunkenTabs } = useTabsOverflow(tabs, isMounted);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -50,8 +59,12 @@ export function TabsNavigation() {
     }
   }
 
+  if (!isMounted) {
+    return <div className={tabStyles.container} />;
+  }
+
   return (
-    <div className={tabStyles.container}>
+    <div className={tabStyles.container} ref={containerRef}>
       <div className={tabStyles.scrollArea}>
         <DndContext
           sensors={sensors}
@@ -59,12 +72,13 @@ export function TabsNavigation() {
           onDragEnd={handleDragEnd}
           modifiers={[restrictToHorizontalAxis]}
         >
-          <SortableContext items={tabs.map((t) => t.id)} strategy={horizontalListSortingStrategy}>
-            {tabs.map((tab) => (
+          <SortableContext items={visibleTabs.map((t) => t.id)} strategy={horizontalListSortingStrategy}>
+            {visibleTabs.map((tab) => (
               <SortableTab
                 key={tab.id}
                 tab={tab}
                 isActive={pathname === tab.url}
+                maxWidth={shrunkenTabs.get(tab.id)}
                 onClick={() => router.push(tab.url)}
                 onPin={(e) => {
                   e.stopPropagation();
@@ -92,10 +106,10 @@ export function TabsNavigation() {
         {isOpen && (
           <div className={tabStyles.dropdownMenu}>
             <div className="max-h-80 overflow-y-auto py-1">
-              {tabs.length === 0 ? (
-                <div className="px-4 py-3 text-sm text-gray-500 text-center">No tabs</div>
+              {hiddenTabs.length === 0 ? (
+                <div className="px-4 py-3 text-sm text-gray-500 text-center">Усі вкладки видимі</div>
               ) : (
-                tabs.map((tab) => (
+                hiddenTabs.map((tab) => (
                   <div
                     key={tab.id}
                     className={tabStyles.dropdownItem}
@@ -113,11 +127,11 @@ export function TabsNavigation() {
                         e.stopPropagation();
                         removeTab(tab.id);
                       }}
-                      className="rounded-full transition-transform hover:scale-110 flex-shrink-0 opacity-0 group-hover:opacity-100 ml-2"
+                      className="rounded-full transition-transform hover:scale-110 flex-shrink-0 ml-2"
                       title="Close tab"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="12" cy="12" r="10" fill="#ef4444" />
+                        <circle cx="12" cy="12" r="10" fill="#b0b6c0" />
                         <path d="M15 9L9 15M9 9L15 15" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </button>

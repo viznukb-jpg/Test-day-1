@@ -6,12 +6,20 @@ import { TabItem as TabItemType } from "@/_types/tabs";
 interface SortableTabProps {
   tab: TabItemType;
   isActive: boolean;
+  maxWidth?: number;
   onClick: () => void;
   onPin: (e: React.MouseEvent) => void;
   onClose: (e: React.MouseEvent) => void;
 }
 
-export function SortableTab({ tab, isActive, onClick, onPin, onClose }: SortableTabProps) {
+export function SortableTab({
+  tab,
+  isActive,
+  maxWidth,
+  onClick,
+  onPin,
+  onClose,
+}: SortableTabProps) {
   const {
     attributes,
     listeners,
@@ -25,7 +33,7 @@ export function SortableTab({ tab, isActive, onClick, onPin, onClose }: Sortable
     transform: CSS.Translate.toString(transform),
     transition,
     zIndex: isDragging ? 50 : "auto",
-    opacity: isDragging ? 0.8 : 1,
+    opacity: 1,
   };
 
   return (
@@ -34,14 +42,16 @@ export function SortableTab({ tab, isActive, onClick, onPin, onClose }: Sortable
       style={style}
       {...attributes}
       {...listeners}
-      className="h-full flex-shrink-0 touch-none outline-none"
+      className="h-full shrink-0 touch-none outline-none"
     >
       <TabItemView
         tab={tab}
         isActive={isActive}
+        maxWidth={maxWidth}
         onClick={onClick}
         onPin={onPin}
         onClose={onClose}
+        isDragging={isDragging}
       />
     </div>
   );
